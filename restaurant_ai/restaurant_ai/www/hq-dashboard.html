@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HQ Command Centre</title>
+  
+  <!-- Font and Icon Styling -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+  <style>
+    :root {
+      --bg: #0b0f19;
+      --surface: rgba(17, 24, 39, 0.9);
+      --surface2: rgba(30, 41, 59, 0.7);
+      --accent: #ffb020;
+      --accent-glow: rgba(255, 176, 32, 0.15);
+      --accent2: #10b981;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+      --radius: 16px;
+      --font: 'Outfit', sans-serif;
+    }
+
+    * { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+
+    body { 
+      background: var(--bg); 
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(244, 63, 94, 0.08) 0px, transparent 50%);
+      color: var(--text); 
+      font-family: var(--font); 
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 40px;
+    }
+
+    /* Header */
+    .hq-header {
+      display: flex; 
+      align-items: center; 
+      justify-content: space-between;
+      padding: 20px 40px; 
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border); 
+      position: sticky; 
+      top: 0; 
+      z-index: 100;
+    }
+
+    .hq-logo { 
+      font-size: 1.4rem; 
+      font-weight: 700; 
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hq-right {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hq-time { 
+      font-size: 0.95rem; 
+      color: var(--muted); 
+      font-weight: 400;
+    }
+
+    .refresh-btn {
+      background: linear-gradient(135deg, var(--accent) 0%, #d97706 100%);
+      border: none; 
+      color: #0b0f19; 
+      font-weight: 700;
+      padding: 10px 20px; 
+      border-radius: 10px; 
+      cursor: pointer; 
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px var(--accent-glow);
+    }
+
+    .refresh-btn:hover { 
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(255, 176, 32, 0.3);
+    }
+
+    /* KPI Strip */
+    .kpi-strip {
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px; 
+      padding: 30px 40px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px; 
+      text-align: center;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 176, 32, 0.4);
+      box-shadow: 0 10px 30px rgba(255, 176, 32, 0.1);
+    }
+
+    .kpi-card .kpi-label { 
+      font-size: 0.8rem; 
+      color: var(--muted); 
+      text-transform: uppercase; 
+      letter-spacing: 1.2px; 
+      margin-bottom: 8px; 
+    }
+
+    .kpi-card .kpi-value { 
+      font-size: 2.2rem; 
+      font-weight: 700; 
+      color: var(--text);
+      background: linear-gradient(to right, #fff, var(--muted));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .kpi-card .kpi-sub { 
+      font-size: 0.75rem; 
+      color: var(--muted); 
+      margin-top: 6px; 
+    }
+
+    /* Alerts */
+    .alerts-container {
+      padding: 0 40px 20px 40px;
+    }
+
+    .alerts-panel { 
+      background: rgba(244, 63, 94, 0.05);
+      border: 1px solid rgba(244, 63, 94, 0.15);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex; 
+      flex-wrap: wrap; 
+      gap: 12px; 
+    }
+
+    .alert-chip {
+      display: flex; 
+      align-items: center; 
+      gap: 8px;
+      padding: 8px 16px; 
+      border-radius: 99px; 
+      font-size: 0.85rem; 
+      font-weight: 600;
+      backdrop-filter: blur(4px);
+    }
+
+    .alert-chip.critical { 
+      background: rgba(244, 63, 94, 0.15); 
+      border: 1px solid var(--danger); 
+      color: #fda4af; 
+      animation: alertGlow 1.5s infinite alternate;
+    }
+
+    .alert-chip.warning { 
+      background: rgba(245, 158, 11, 0.12); 
+      border: 1px solid var(--warning); 
+      color: #fde047; 
+    }
+
+    @keyframes alertGlow {
+      from { box-shadow: 0 0 4px rgba(244, 63, 94, 0.2); }
+      to { box-shadow: 0 0 12px rgba(244, 63, 94, 0.5); }
+    }
+
+    /* Branch Grid */
+    .branch-section {
+      padding: 0 40px 30px 40px;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .branch-grid {
+      display: grid; 
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 24px; 
+    }
+
+    .branch-card {
+      background: var(--surface); 
+      border-radius: var(--radius);
+      padding: 24px; 
+      border: 1px solid var(--border); 
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .branch-card:hover { 
+      border-color: var(--accent); 
+      transform: translateY(-5px);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .branch-name { 
+      font-size: 1.2rem; 
+      font-weight: 700; 
+      margin-bottom: 20px; 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+    }
+
+    .status-dot { 
+      width: 10px; 
+      height: 10px; 
+      border-radius: 50%; 
+      background: var(--accent2); 
+      box-shadow: 0 0 8px var(--accent2);
+      animation: pulse 2s infinite; 
+    }
+
+    @keyframes pulse { 
+      0%, 100% { opacity: 1; transform: scale(1); } 
+      50% { opacity: 0.4; transform: scale(0.9); } 
+    }
+
+    .branch-metrics { 
+      display: grid; 
+      grid-template-columns: 1fr 1fr; 
+      gap: 12px; 
+    }
+
+    .metric { 
+      background: var(--surface2); 
+      border-radius: 12px; 
+      padding: 14px; 
+      border: 1px solid rgba(255, 255, 255, 0.03);
+    }
+
+    .metric-label { 
+      font-size: 0.7rem; 
+      color: var(--muted); 
+      text-transform: uppercase; 
+      letter-spacing: 0.8px; 
+    }
+
+    .metric-value { 
+      font-size: 1.25rem; 
+      font-weight: 700; 
+      margin-top: 4px; 
+    }
+
+    .metric-value.good { color: var(--accent2); }
+    .metric-value.warn { color: var(--warning); }
+    .metric-value.danger { color: var(--danger); }
+
+    /* Charts Row */
+    .charts-row {
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 24px; 
+      padding: 0 40px 40px 40px;
+    }
+
+    .chart-card {
+      background: var(--surface); 
+      border-radius: var(--radius);
+      padding: 24px; 
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    .chart-card h3 { 
+      font-size: 0.9rem; 
+      color: var(--muted); 
+      text-transform: uppercase; 
+      letter-spacing: 1px; 
+      margin-bottom: 20px; 
+      font-weight: 600;
+    }
+
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 250px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .hq-header { padding: 15px 20px; }
+      .kpi-strip { padding: 20px; }
+      .alerts-container { padding: 0 20px 10px 20px; }
+      .branch-section { padding: 0 20px 20px 20px; }
+      .charts-row { padding: 0 20px 20px 20px; }
+    }
+  </style>
+</head>
+<body>
+  
+  <header class="hq-header">
+    <div class="hq-logo">🏢 RestaurantAI — HQ Command Centre</div>
+    <div class="hq-right">
+      <div class="hq-time" id="clock"></div>
+      <button class="refresh-btn" onclick="loadDashboard()">⟳ Refresh</button>
+    </div>
+  </header>
+
+  <!-- Chain KPI Strip -->
+  <section class="kpi-strip" id="kpi-strip">
+    <!-- Loaded dynamically -->
+  </section>
+
+  <!-- Alerts Panel -->
+  <div class="alerts-container">
+    <section class="alerts-panel" id="alerts-panel">
+      <span style="color:var(--muted);font-size:0.9rem">Checking network warnings...</span>
+    </section>
+  </div>
+
+  <!-- Branch Grid Section -->
+  <section class="branch-section">
+    <h2 class="section-title">📊 Active Branch Node Performance</h2>
+    <div class="branch-grid" id="branch-grid">
+      <!-- Loaded dynamically -->
+    </div>
+  </section>
+
+  <!-- Charts Row -->
+  <section class="charts-row">
+    <div class="chart-card">
+      <h3>Hourly Chain Revenue (Today)</h3>
+      <div class="chart-container">
+        <canvas id="hourlyChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Chain Top Item Volume</h3>
+      <div class="chart-container">
+        <canvas id="itemsChart"></canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Revenue Node Distribution</h3>
+      <div class="chart-container">
+        <canvas id="branchChart"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let hourlyChart, itemsChart, branchChart;
+
+    async function loadDashboard() {
+      try {
+        const res = await fetch("/api/method/restaurant_ai.restaurant_ai.api.hq_dashboard.get_hq_summary");
+        if (!res.ok) {
+          throw new Error("HTTP error " + res.status);
+        }
+        const responseJson = await res.json();
+        const data = responseJson.message;
+        renderKPIs(data.chain);
+        renderAlerts(data.alerts);
+        renderBranches(data.branches);
+        renderCharts(data);
+      } catch (e) {
+        console.error("Dashboard load failed", e);
+        document.getElementById("alerts-panel").innerHTML = 
+          `<span style="color:var(--danger);font-size:.85rem">⚠️ Dashboard fetch failed. Please check backend connection.</span>`;
+      }
+    }
+
+    function renderKPIs(chain) {
+      const fmt = (n) => n >= 1000 ? `₹${(n/1000).toFixed(1)}k` : `₹${n.toFixed(0)}`;
+      document.getElementById("kpi-strip").innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Chain Revenue</div>
+          <div class="kpi-value" style="color:var(--accent);">${fmt(chain.total_revenue_today)}</div>
+          <div class="kpi-sub">Today's cumulative gross</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Orders</div>
+          <div class="kpi-value">${chain.total_orders_today}</div>
+          <div class="kpi-sub">Today's checkouts</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Occupancy</div>
+          <div class="kpi-value">${chain.avg_occupancy_pct}%</div>
+          <div class="kpi-sub">Active table footprint</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Avg Rating</div>
+          <div class="kpi-value">${chain.avg_rating > 0 ? '⭐ ' + chain.avg_rating : '—'}</div>
+          <div class="kpi-sub">Today's guest score</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Critical Stock</div>
+          <div class="kpi-value" style="color:${chain.critical_stock_total > 0 ? 'var(--danger)' : 'var(--accent2)'}">${chain.critical_stock_total}</div>
+          <div class="kpi-sub">Deficit items to purchase</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Pending Orders</div>
+          <div class="kpi-value" style="color:${chain.pending_orders_total > 10 ? 'var(--warning)' : 'inherit'}">${chain.pending_orders_total}</div>
+          <div class="kpi-sub">In kitchen queues</div>
+        </div>
+      `;
+    }
+
+    function renderAlerts(alerts) {
+      const panel = document.getElementById("alerts-panel");
+      if (!alerts.length) { 
+        panel.innerHTML = '<span style="color:var(--accent2);font-size:.9rem;font-weight:600">✅ Chain systems operating nominal. No active alerts.</span>'; 
+        return; 
+      }
+      panel.innerHTML = alerts.map(a =>
+        `<div class="alert-chip ${a.severity}">
+          ${a.severity === 'critical' ? '🔴' : '🟡'} <strong>${a.branch}</strong>: ${a.message}
+        </div>`
+      ).join('');
+    }
+
+    function renderBranches(branches) {
+      const grid = document.getElementById("branch-grid");
+      grid.innerHTML = branches.map(b => {
+        const occClass = b.occupancy_pct >= 75 ? 'good' : b.occupancy_pct >= 40 ? 'warn' : 'danger';
+        const ratingClass = b.avg_rating >= 4 ? 'good' : b.avg_rating >= 3 ? 'warn' : 'danger';
+        const stockClass  = b.critical_stock === 0 ? 'good' : 'danger';
+        return `
+        <div class="branch-card">
+          <div class="branch-name">${b.branch}<span class="status-dot"></span></div>
+          <div class="branch-metrics">
+            <div class="metric">
+              <div class="metric-label">Revenue Today</div>
+              <div class="metric-value">₹${(b.revenue_today/1000).toFixed(1)}k</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Orders</div>
+              <div class="metric-value">${b.orders_today}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Occupancy</div>
+              <div class="metric-value ${occClass}">${b.occupancy_pct}%</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Rating</div>
+              <div class="metric-value ${ratingClass}">${b.avg_rating || '—'}</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Avg Prep</div>
+              <div class="metric-value">${b.avg_prep_mins}m</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Deficit Stock</div>
+              <div class="metric-value ${stockClass}">${b.critical_stock} items</div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function renderCharts(data) {
+      Chart.defaults.color = '#94a3b8';
+      Chart.defaults.font.family = "'Outfit', sans-serif";
+
+      // Hourly Revenue
+      const hours   = data.hourly_revenue.map(h => `${h.hour}:00`);
+      const revenue = data.hourly_revenue.map(h => h.revenue);
+      if (hourlyChart) hourlyChart.destroy();
+      hourlyChart = new Chart(document.getElementById("hourlyChart"), {
+        type: "bar",
+        data: { 
+          labels: hours, 
+          datasets: [{ 
+            label: "Revenue", 
+            data: revenue, 
+            backgroundColor: "rgba(255, 176, 32, 0.85)", 
+            borderRadius: 6,
+            hoverBackgroundColor: "#ffb020"
+          }] 
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }, 
+          scales: { 
+            x: { grid: { color: 'rgba(255,255,255,0.05)' } }, 
+            y: { grid: { color: 'rgba(255,255,255,0.05)' } } 
+          } 
+        }
+      });
+
+      // Top Items
+      const items   = data.top_items.map(i => i.item_name.substring(0, 12));
+      const qtySold = data.top_items.map(i => i.qty_sold);
+      if (itemsChart) itemsChart.destroy();
+      itemsChart = new Chart(document.getElementById("itemsChart"), {
+        type: "bar",
+        data: { 
+          labels: items, 
+          datasets: [{ 
+            label: "Volume", 
+            data: qtySold, 
+            backgroundColor: "rgba(16, 185, 129, 0.8)", 
+            borderRadius: 6,
+            hoverBackgroundColor: "#10b981"
+          }] 
+        },
+        options: { 
+          indexAxis: "y", 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } }, 
+          scales: { 
+            x: { grid: { color: 'rgba(255,255,255,0.05)' } }, 
+            y: { grid: { color: 'rgba(255,255,255,0.05)' } } 
+          } 
+        }
+      });
+
+      // Branch Revenue
+      const bNames = data.branches.map(b => b.branch);
+      const bRevs  = data.branches.map(b => b.revenue_today);
+      if (branchChart) branchChart.destroy();
+      branchChart = new Chart(document.getElementById("branchChart"), {
+        type: "doughnut",
+        data: { 
+          labels: bNames, 
+          datasets: [{ 
+            data: bRevs, 
+            backgroundColor: ["#ffb020","#10b981","#3b82f6","#8b5cf6","#f43f5e","#06b6d4"],
+            borderWidth: 2,
+            borderColor: '#0b0f19'
+          }] 
+        },
+        options: { 
+          responsive: true, 
+          maintainAspectRatio: false,
+          plugins: { 
+            legend: { 
+              position: 'right',
+              labels: { boxWidth: 12, padding: 15 } 
+            } 
+          } 
+        }
+      });
+    }
+
+    // Clock
+    function updateClock() {
+      document.getElementById("clock").textContent = new Date().toLocaleString("en-IN", {
+        weekday: "short", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    // Auto-refresh every 2 minutes
+    loadDashboard();
+    setInterval(loadDashboard, 120000);
+  </script>
+</body>
+</html>

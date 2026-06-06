@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rate Your Experience</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; background: #f8f9fa; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 0; }
+    .card { background: white; border-radius: 20px; padding: 32px; max-width: 380px; width: 90%; text-align: center; box-shadow: 0 8px 32px rgba(0,0,0,0.1); }
+    h2 { color: #212529; margin-bottom: 8px; }
+    .subtitle { color: #6c757d; font-size: 14px; margin-bottom: 24px; }
+    .stars { display: flex; justify-content: center; gap: 12px; margin: 20px 0; }
+    .star { font-size: 40px; cursor: pointer; transition: transform 0.1s; filter: grayscale(1); }
+    .star.active { filter: none; transform: scale(1.2); }
+    textarea { width: 100%; border: 1px solid #dee2e6; border-radius: 10px; padding: 12px; font-size: 14px; resize: vertical; min-height: 100px; margin-top: 16px; box-sizing: border-box; }
+    .submit-btn { width: 100%; background: #FF6B35; color: white; border: none; padding: 14px; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 16px; }
+    .success { display: none; }
+    .success h2 { color: #28a745; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div id="form-view">
+    <h2>How was your experience?</h2>
+    <p class="subtitle">Your feedback helps us serve you better</p>
+    <div class="stars">
+      <span class="star" onclick="setRating(1)" id="s1">⭐</span>
+      <span class="star" onclick="setRating(2)" id="s2">⭐</span>
+      <span class="star" onclick="setRating(3)" id="s3">⭐</span>
+      <span class="star" onclick="setRating(4)" id="s4">⭐</span>
+      <span class="star" onclick="setRating(5)" id="s5">⭐</span>
+    </div>
+    <textarea id="comment" placeholder="Tell us more (optional)..."></textarea>
+    <button class="submit-btn" onclick="submitFeedback()">Submit Feedback</button>
+  </div>
+  <div class="success" id="success-view">
+    <div style="font-size:64px">🙏</div>
+    <h2>Thank You!</h2>
+    <p>Your feedback means a lot to us.<br>See you next time!</p>
+  </div>
+</div>
+<script>
+let rating = 0;
+const params = new URLSearchParams(window.location.search);
+
+function setRating(r) {
+  rating = r;
+  for (let i = 1; i <= 5; i++) {
+    document.getElementById('s' + i).classList.toggle('active', i <= r);
+  }
+}
+
+async function submitFeedback() {
+  if (!rating) { alert('Please select a rating'); return; }
+  const res = await fetch('/api/method/restaurant_ai.restaurant_ai.api.ordering.submit_feedback', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      session: params.get('session'),
+      customer: params.get('customer'),
+      table: params.get('table'),
+      rating,
+      comments: document.getElementById('comment').value
+    })
+  });
+  const data = await res.json();
+  if (data.message?.success) {
+    document.getElementById('form-view').style.display = 'none';
+    document.getElementById('success-view').style.display = 'block';
+    if (rating >= 4 && data.message.google_review_url) {
+      setTimeout(() => { window.location.href = data.message.google_review_url; }, 2000);
+    }
+  }
+}
+</script>
+</body>
+</html>

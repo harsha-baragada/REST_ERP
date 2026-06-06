@@ -1,0 +1,112 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "naming_series:",
+  "creation": "2026-06-06 14:10:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "customer",
+    "table",
+    "dining_session",
+    "rating",
+    "review_text",
+    "escalation_issue",
+    "sentiment_score",
+    "root_cause",
+    "summary"
+  ],
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "options": "CF-.YYYY.-"
+    },
+    {
+      "fieldname": "customer",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Customer",
+      "options": "Customer"
+    },
+    {
+      "fieldname": "table",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Table",
+      "options": "Table Master"
+    },
+    {
+      "fieldname": "dining_session",
+      "fieldtype": "Link",
+      "label": "Dining Session",
+      "options": "Dining Session"
+    },
+    {
+      "fieldname": "rating",
+      "fieldtype": "Float",
+      "in_list_view": 1,
+      "label": "Rating",
+      "reqd": 1
+    },
+    {
+      "fieldname": "review_text",
+      "fieldtype": "Small Text",
+      "label": "Review Text"
+    },
+    {
+      "fieldname": "escalation_issue",
+      "fieldtype": "Link",
+      "label": "Escalation Issue",
+      "options": "Issue",
+      "read_only": 1
+    },
+    {
+      "fieldname": "sentiment_score",
+      "fieldtype": "Float",
+      "label": "Sentiment Score",
+      "read_only": 1
+    },
+    {
+      "fieldname": "root_cause",
+      "fieldtype": "Select",
+      "label": "Root Cause",
+      "options": "food_quality\nservice_speed\nstaff_attitude\ncleanliness\npricing\nambiance\nother",
+      "read_only": 1
+    },
+    {
+      "fieldname": "summary",
+      "fieldtype": "Small Text",
+      "label": "Summary",
+      "read_only": 1
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-06-06 14:10:00.000000",
+  "modified_by": "Administrator",
+  "module": "Restaurant AI",
+  "name": "Customer Feedback",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

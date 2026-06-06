@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Play & Earn</title>
+  <style>
+    body { font-family: -apple-system, sans-serif; background: linear-gradient(135deg, #FF6B35, #f7931e); min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; }
+    .container { background: white; border-radius: 20px; padding: 32px; max-width: 380px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+    h2 { color: #FF6B35; margin-bottom: 8px; }
+    .subtitle { color: #6c757d; font-size: 14px; margin-bottom: 24px; }
+    .score { font-size: 48px; font-weight: 700; color: #212529; }
+    .question { font-size: 16px; margin: 20px 0; min-height: 60px; }
+    .options { display: grid; gap: 10px; margin-top: 16px; }
+    .option-btn { padding: 12px; border: 2px solid #dee2e6; border-radius: 10px; cursor: pointer; background: white; font-size: 15px; transition: all 0.2s; }
+    .option-btn:hover { border-color: #FF6B35; background: #fff5f0; }
+    .option-btn.correct { border-color: #28a745; background: #d4edda; }
+    .option-btn.wrong { border-color: #dc3545; background: #f8d7da; }
+    .timer-bar { height: 8px; background: #dee2e6; border-radius: 4px; margin: 16px 0; overflow: hidden; }
+    .timer-fill { height: 100%; background: #FF6B35; transition: width 1s linear; width: 100%; }
+    .finish-screen { display: none; }
+    .points-badge { font-size: 32px; color: #FF6B35; font-weight: 700; margin: 16px 0; }
+    .submit-btn { background: #FF6B35; color: white; border: none; padding: 14px 32px; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 16px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="game-screen">
+    <h2>🎮 Quiz & Earn!</h2>
+    <p class="subtitle">Answer correctly to earn wallet points</p>
+    <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+    <div class="score">Score: <span id="score">0</span></div>
+    <div class="question" id="question-text">Loading...</div>
+    <div class="options" id="options-grid"></div>
+    <div style="margin-top:16px;font-size:13px;color:#6c757d">Question <span id="q-num">1</span>/5</div>
+  </div>
+  <div class="finish-screen" id="finish-screen">
+    <h2>🎉 Well Done!</h2>
+    <p>Your Score: <span id="final-score" class="score"></span></p>
+    <div class="points-badge">+<span id="points-earned">0</span> Points Earned!</div>
+    <p style="color:#6c757d;font-size:14px">Points added to your wallet automatically.</p>
+    <button class="submit-btn" onclick="window.close()">Back to Menu</button>
+  </div>
+</div>
+<script>
+const QUESTIONS = [
+  { q: "Which cuisine uses the most turmeric?", opts: ["Italian", "Indian", "Japanese", "French"], ans: 1 },
+  { q: "What is 'umami'?", opts: ["Sweet taste", "Sour taste", "Savory taste", "Bitter taste"], ans: 2 },
+  { q: "Which country invented pizza?", opts: ["USA", "France", "Italy", "Spain"], ans: 2 },
+  { q: "What gas makes bread rise?", opts: ["Oxygen", "CO₂", "Nitrogen", "Hydrogen"], ans: 1 },
+  { q: "FIFO in kitchen means?", opts: ["Fast In Fast Out", "First In First Out", "Food Is Fresh Only", "Fresh Items Follow Order"], ans: 1 }
+];
+
+let qIndex = 0, score = 0, timer;
+const params = new URLSearchParams(window.location.search);
+const SESSION = params.get('session');
+const CUSTOMER = params.get('customer');
+
+function loadQuestion() {
+  clearInterval(timer);
+  if (qIndex >= QUESTIONS.length) { endGame(); return; }
+  const q = QUESTIONS[qIndex];
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('q-num').textContent = qIndex + 1;
+  const grid = document.getElementById('options-grid');
+  grid.innerHTML = q.opts.map((o, i) =>
+    `<button class="option-btn" onclick="answer(${i})">${o}</button>`).join('');
+  let t = 15;
+  document.getElementById('timer-fill').style.width = '100%';
+  timer = setInterval(() => {
+    t--;
+    document.getElementById('timer-fill').style.width = (t / 15 * 100) + '%';
+    if (t <= 0) { clearInterval(timer); qIndex++; loadQuestion(); }
+  }, 1000);
+}
+
+function answer(idx) {
+  clearInterval(timer);
+  const q = QUESTIONS[qIndex];
+  const btns = document.querySelectorAll('.option-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.ans) b.classList.add('correct');
+    else if (i === idx) b.classList.add('wrong');
+  });
+  if (idx === q.ans) { score += 20; document.getElementById('score').textContent = score; }
+  setTimeout(() => { qIndex++; loadQuestion(); }, 800);
+}
+
+function endGame() {
+  const pts = Math.min(Math.floor(score / 10) * 2, 50);
+  document.getElementById('final-score').textContent = score;
+  document.getElementById('points-earned').textContent = pts;
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('finish-screen').style.display = 'block';
+  if (SESSION && CUSTOMER) {
+    fetch('/api/method/restaurant_ai.restaurant_ai.api.ordering.record_game_result', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ session: SESSION, customer: CUSTOMER, score, points: pts, game_type: 'Quiz' })
+    });
+  }
+}
+
+loadQuestion();
+</script>
+</body>
+</html>

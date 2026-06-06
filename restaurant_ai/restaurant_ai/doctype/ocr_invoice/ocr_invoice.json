@@ -1,0 +1,129 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "naming_series:",
+  "creation": "2026-06-06 14:10:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "vendor",
+    "invoice_file",
+    "ocr_status",
+    "extracted_vendor_name",
+    "extracted_invoice_no",
+    "extracted_date",
+    "extracted_total",
+    "items_table",
+    "matched_purchase_order",
+    "matched_purchase_receipt",
+    "mismatch_notes",
+    "ocr_raw_response"
+  ],
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "options": "OCR-.YYYY.-"
+    },
+    {
+      "fieldname": "vendor",
+      "fieldtype": "Link",
+      "label": "Vendor/Supplier",
+      "options": "Supplier"
+    },
+    {
+      "fieldname": "invoice_file",
+      "fieldtype": "Attach",
+      "label": "Invoice PDF/Image",
+      "reqd": 1
+    },
+    {
+      "default": "Pending",
+      "fieldname": "ocr_status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "OCR Status",
+      "options": "Pending\nProcessing\nCompleted\nFailed\nMismatch"
+    },
+    {
+      "fieldname": "extracted_vendor_name",
+      "fieldtype": "Data",
+      "label": "Extracted Vendor"
+    },
+    {
+      "fieldname": "extracted_invoice_no",
+      "fieldtype": "Data",
+      "label": "Extracted Invoice No"
+    },
+    {
+      "fieldname": "extracted_date",
+      "fieldtype": "Date",
+      "label": "Extracted Date"
+    },
+    {
+      "fieldname": "extracted_total",
+      "fieldtype": "Currency",
+      "label": "Extracted Total"
+    },
+    {
+      "fieldname": "items_table",
+      "fieldtype": "Table",
+      "label": "Extracted Items",
+      "options": "OCR Invoice Item"
+    },
+    {
+      "fieldname": "matched_purchase_order",
+      "fieldtype": "Link",
+      "label": "Matched PO",
+      "options": "Purchase Order"
+    },
+    {
+      "fieldname": "matched_purchase_receipt",
+      "fieldtype": "Link",
+      "label": "Purchase Receipt",
+      "options": "Purchase Receipt"
+    },
+    {
+      "fieldname": "mismatch_notes",
+      "fieldtype": "Small Text",
+      "label": "Mismatch Notes"
+    },
+    {
+      "fieldname": "ocr_raw_response",
+      "fieldtype": "Long Text",
+      "label": "Raw OCR Response"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "is_submittable": 1,
+  "links": [],
+  "modified": "2026-06-06 14:10:00.000000",
+  "modified_by": "Administrator",
+  "module": "Restaurant AI",
+  "name": "OCR Invoice",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1,
+      "submit": 1,
+      "cancel": 1,
+      "amend": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

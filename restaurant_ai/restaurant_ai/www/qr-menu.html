@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu</title>
+  <link rel="stylesheet" href="/assets/restaurant_ai/css/qr_menu.css">
+</head>
+<body>
+  <div id="app">
+    <div id="header">
+      <h2 id="restaurant-name">Loading...</h2>
+      <span id="table-badge"></span>
+    </div>
+    <div id="language-selector">
+      <button onclick="setLang('en')" class="lang-btn active">EN</button>
+      <button onclick="setLang('hi')" class="lang-btn">हि</button>
+      <button onclick="setLang('te')" class="lang-btn">తె</button>
+    </div>
+    <div id="category-tabs"></div>
+    <div id="menu-grid"></div>
+    <div id="cart-bar" style="display:none">
+      <span id="cart-count">0 items</span>
+      <span id="cart-total">₹0</span>
+      <button onclick="openCart()">View Cart →</button>
+    </div>
+    <div id="cart-modal" style="display:none">
+      <div id="cart-content"></div>
+      <button onclick="placeOrder()" id="place-order-btn">Place Order</button>
+      <button onclick="closeCart()">Continue Ordering</button>
+    </div>
+  </div>
+  <script src="/assets/restaurant_ai/js/qr_menu.js"></script>
+</body>
+</html>

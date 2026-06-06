@@ -1,0 +1,137 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "autoname": "naming_series:",
+  "creation": "2026-06-06 14:10:00.000000",
+  "doctype": "DocType",
+  "editable_grid": 1,
+  "engine": "InnoDB",
+  "field_order": [
+    "naming_series",
+    "sales_order",
+    "table",
+    "station",
+    "assigned_chef",
+    "status",
+    "priority",
+    "items_html",
+    "queued_at",
+    "prep_started_at",
+    "ready_at",
+    "prep_time_minutes",
+    "branch",
+    "delivery_source"
+  ],
+  "fields": [
+    {
+      "fieldname": "naming_series",
+      "fieldtype": "Select",
+      "label": "Series",
+      "options": "KT-.YYYY.-"
+    },
+    {
+      "fieldname": "sales_order",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Sales Order",
+      "options": "Sales Order"
+    },
+    {
+      "fieldname": "table",
+      "fieldtype": "Link",
+      "in_list_view": 1,
+      "label": "Table",
+      "options": "Table Master"
+    },
+    {
+      "fieldname": "station",
+      "fieldtype": "Select",
+      "label": "Station",
+      "options": "Grill\nFryer\nSalad\nDessert\nBar\nMain Kitchen"
+    },
+    {
+      "fieldname": "assigned_chef",
+      "fieldtype": "Link",
+      "label": "Chef",
+      "options": "Employee"
+    },
+    {
+      "default": "Queued",
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "in_list_view": 1,
+      "label": "Status",
+      "options": "Queued\nPreparing\nReady\nDelivered\nCancelled"
+    },
+    {
+      "default": "Normal",
+      "fieldname": "priority",
+      "fieldtype": "Select",
+      "label": "Priority",
+      "options": "Normal\nHigh\nUrgent"
+    },
+    {
+      "fieldname": "items_html",
+      "fieldtype": "HTML",
+      "label": "Items"
+    },
+    {
+      "fieldname": "queued_at",
+      "fieldtype": "Datetime",
+      "label": "Queued At"
+    },
+    {
+      "fieldname": "prep_started_at",
+      "fieldtype": "Datetime",
+      "label": "Prep Started"
+    },
+    {
+      "fieldname": "ready_at",
+      "fieldtype": "Datetime",
+      "label": "Ready At"
+    },
+    {
+      "fieldname": "prep_time_minutes",
+      "fieldtype": "Float",
+      "label": "Prep Time (mins)",
+      "read_only": 1
+    },
+    {
+      "fieldname": "branch",
+      "fieldtype": "Link",
+      "label": "Branch",
+      "options": "Company"
+    },
+    {
+      "fieldname": "delivery_source",
+      "fieldtype": "Select",
+      "label": "Delivery Source",
+      "options": "\nSwiggy\nZomato"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "links": [],
+  "modified": "2026-06-06 14:10:00.000000",
+  "modified_by": "Administrator",
+  "module": "Restaurant AI",
+  "name": "Kitchen Ticket",
+  "naming_rule": "By \"Naming Series\" field",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

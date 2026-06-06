@@ -1,0 +1,196 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "creation": "2026-06-06 14:10:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "google_review_url",
+    "ai_service_url",
+    "ai_service_token",
+    "unattended_threshold_minutes",
+    "low_stock_days_threshold",
+    "loyalty_points_per_rupee",
+    "bronze_threshold",
+    "silver_threshold",
+    "gold_threshold",
+    "platinum_threshold",
+    "ocr_processor_id",
+    "default_walk_in_customer",
+    "enable_gamification",
+    "enable_ai_recommendations",
+    "powerbi_tenant_id",
+    "powerbi_client_id",
+    "powerbi_client_secret",
+    "powerbi_workspace_id",
+    "powerbi_dataset_id",
+    "whatsapp_phone_number_id",
+    "whatsapp_access_token",
+    "whatsapp_verify_token",
+    "kitchen_manager_phone",
+    "branch_manager_phone",
+    "menu_url"
+  ],
+  "fields": [
+    {
+      "fieldname": "google_review_url",
+      "fieldtype": "Data",
+      "label": "Google Review URL"
+    },
+    {
+      "fieldname": "ai_service_url",
+      "fieldtype": "Data",
+      "label": "AI Microservice URL"
+    },
+    {
+      "fieldname": "ai_service_token",
+      "fieldtype": "Password",
+      "label": "AI Service Token"
+    },
+    {
+      "default": "3",
+      "fieldname": "unattended_threshold_minutes",
+      "fieldtype": "Int",
+      "label": "Unattended Alert (minutes)"
+    },
+    {
+      "default": "2",
+      "fieldname": "low_stock_days_threshold",
+      "fieldtype": "Int",
+      "label": "Low Stock Alert (days)"
+    },
+    {
+      "default": "1",
+      "fieldname": "loyalty_points_per_rupee",
+      "fieldtype": "Float",
+      "label": "Points per \u20b91 spent"
+    },
+    {
+      "default": "0",
+      "fieldname": "bronze_threshold",
+      "fieldtype": "Int",
+      "label": "Bronze Points"
+    },
+    {
+      "default": "500",
+      "fieldname": "silver_threshold",
+      "fieldtype": "Int",
+      "label": "Silver Points"
+    },
+    {
+      "default": "2000",
+      "fieldname": "gold_threshold",
+      "fieldtype": "Int",
+      "label": "Gold Points"
+    },
+    {
+      "default": "5000",
+      "fieldname": "platinum_threshold",
+      "fieldtype": "Int",
+      "label": "Platinum Points"
+    },
+    {
+      "fieldname": "ocr_processor_id",
+      "fieldtype": "Data",
+      "label": "Google DocAI Processor ID"
+    },
+    {
+      "fieldname": "default_walk_in_customer",
+      "fieldtype": "Link",
+      "label": "Default Walk-in Customer",
+      "options": "Customer"
+    },
+    {
+      "default": "1",
+      "fieldname": "enable_gamification",
+      "fieldtype": "Check",
+      "label": "Enable Gamification"
+    },
+    {
+      "default": "1",
+      "fieldname": "enable_ai_recommendations",
+      "fieldtype": "Check",
+      "label": "Enable AI Recommendations"
+    },
+    {
+      "fieldname": "powerbi_tenant_id",
+      "fieldtype": "Data",
+      "label": "Power BI Tenant ID"
+    },
+    {
+      "fieldname": "powerbi_client_id",
+      "fieldtype": "Data",
+      "label": "Power BI Client ID"
+    },
+    {
+      "fieldname": "powerbi_client_secret",
+      "fieldtype": "Password",
+      "label": "Power BI Client Secret"
+    },
+    {
+      "fieldname": "powerbi_workspace_id",
+      "fieldtype": "Data",
+      "label": "Power BI Workspace ID"
+    },
+    {
+      "fieldname": "powerbi_dataset_id",
+      "fieldtype": "Data",
+      "label": "Power BI Dataset ID"
+    },
+    {
+      "fieldname": "whatsapp_phone_number_id",
+      "fieldtype": "Data",
+      "label": "WhatsApp Phone Number ID"
+    },
+    {
+      "fieldname": "whatsapp_access_token",
+      "fieldtype": "Password",
+      "label": "WhatsApp Access Token"
+    },
+    {
+      "fieldname": "whatsapp_verify_token",
+      "fieldtype": "Password",
+      "label": "WhatsApp Verify Token"
+    },
+    {
+      "fieldname": "kitchen_manager_phone",
+      "fieldtype": "Data",
+      "label": "Kitchen Manager Phone"
+    },
+    {
+      "fieldname": "branch_manager_phone",
+      "fieldtype": "Data",
+      "label": "Branch Manager Phone"
+    },
+    {
+      "fieldname": "menu_url",
+      "fieldtype": "Data",
+      "label": "Menu URL"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "issingle": 1,
+  "links": [],
+  "modified": "2026-06-06 14:10:00.000000",
+  "modified_by": "Administrator",
+  "module": "Restaurant AI",
+  "name": "Restaurant Settings",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

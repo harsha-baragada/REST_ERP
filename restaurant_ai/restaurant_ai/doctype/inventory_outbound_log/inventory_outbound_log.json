@@ -1,0 +1,107 @@
+{
+  "actions": [],
+  "allow_rename": 1,
+  "creation": "2026-06-06 14:10:00.000000",
+  "doctype": "DocType",
+  "engine": "InnoDB",
+  "field_order": [
+    "kitchen_ticket",
+    "sales_order",
+    "table",
+    "stock_entry",
+    "branch",
+    "outbound_date",
+    "status",
+    "notes"
+  ],
+  "fields": [
+    {
+      "fieldname": "kitchen_ticket",
+      "fieldtype": "Link",
+      "label": "Kitchen Ticket",
+      "options": "Kitchen Ticket",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "sales_order",
+      "fieldtype": "Link",
+      "label": "Sales Order",
+      "options": "Sales Order",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "table",
+      "fieldtype": "Link",
+      "label": "Table",
+      "options": "Table Master"
+    },
+    {
+      "fieldname": "stock_entry",
+      "fieldtype": "Link",
+      "label": "Stock Entry",
+      "options": "Stock Entry"
+    },
+    {
+      "fieldname": "branch",
+      "fieldtype": "Link",
+      "label": "Branch",
+      "options": "Company"
+    },
+    {
+      "fieldname": "outbound_date",
+      "fieldtype": "Date",
+      "label": "Outbound Date",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "status",
+      "fieldtype": "Select",
+      "label": "Status",
+      "options": "Deducted\nFailed",
+      "default": "Deducted",
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "notes",
+      "fieldtype": "Small Text",
+      "label": "Notes"
+    }
+  ],
+  "index_web_pages_for_search": 1,
+  "issingle": 0,
+  "links": [],
+  "modified": "2026-06-06 14:10:00.000000",
+  "modified_by": "Administrator",
+  "module": "Restaurant AI",
+  "name": "Inventory Outbound Log",
+  "owner": "Administrator",
+  "permissions": [
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "System Manager",
+      "share": 1,
+      "write": 1
+    },
+    {
+      "create": 1,
+      "delete": 1,
+      "email": 1,
+      "export": 1,
+      "print": 1,
+      "read": 1,
+      "report": 1,
+      "role": "Branch Manager",
+      "share": 1,
+      "write": 1
+    }
+  ],
+  "sort_field": "modified",
+  "sort_order": "DESC",
+  "states": []
+}

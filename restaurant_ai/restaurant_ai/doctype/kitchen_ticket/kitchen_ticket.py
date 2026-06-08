@@ -23,6 +23,13 @@ class KitchenTicket(Document):
                 diff = time_diff_in_seconds(self.ready_at, self.prep_started_at)
                 self.prep_time_minutes = round(diff / 60, 2)
             self._notify_order_ready()
+        elif status == "Delivered":
+            # Trigger kitchen outbound stock deduction
+            frappe.enqueue(
+                "restaurant_ai.restaurant_ai.api.inventory.deduct_kitchen_stock",
+                kitchen_ticket=self.name,
+                queue="short",
+            )
         self.save(ignore_permissions=True)
         # Push real-time update to KDS screen
         frappe.publish_realtime(

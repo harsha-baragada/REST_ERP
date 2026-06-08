@@ -29,7 +29,8 @@
     "whatsapp_verify_token",
     "kitchen_manager_phone",
     "branch_manager_phone",
-    "menu_url"
+    "menu_url",
+    "kitchen_warehouse"
   ],
   "fields": [
     {
@@ -90,6 +91,7 @@
       "label": "Platinum Points"
     },
     {
+      "default": "",
       "fieldname": "ocr_processor_id",
       "fieldtype": "Data",
       "label": "Google DocAI Processor ID"
@@ -166,6 +168,12 @@
       "fieldname": "menu_url",
       "fieldtype": "Data",
       "label": "Menu URL"
+    },
+    {
+      "fieldname": "kitchen_warehouse",
+      "fieldtype": "Link",
+      "label": "Default Kitchen Warehouse",
+      "options": "Warehouse"
     }
   ],
   "index_web_pages_for_search": 1,

@@ -5,12 +5,16 @@
     ├── api/
         └── ai_hooks.py
         └── analytics.py
+        └── auth.py
         └── delivery_integrations.py
         └── hq_dashboard.py
+        └── inventory.py
         └── loyalty.py
         └── ordering.py
         └── powerbi_push.py
         └── powerbi_setup.py
+        └── procurement.py
+        └── projector.py
         └── whatsapp.py
         └── whatsapp_scheduler.py
         └── __init__.py
@@ -19,6 +23,9 @@
         └── docs.py
         └── __init__.py
     ├── doctype/
+        ├── auto_po_log/
+            └── auto_po_log.json
+            └── auto_po_log.py
         ├── customer_feedback/
             └── customer_feedback.json
             └── customer_feedback.py
@@ -31,6 +38,12 @@
         ├── game_session/
             └── game_session.json
             └── game_session.py
+        ├── inventory_inbound_log/
+            └── inventory_inbound_log.json
+            └── inventory_inbound_log.py
+        ├── inventory_outbound_log/
+            └── inventory_outbound_log.json
+            └── inventory_outbound_log.py
         ├── kitchen_ticket/
             └── kitchen_ticket.json
             └── kitchen_ticket.py
@@ -86,5 +99,6 @@
         └── feedback.html
         └── game.html
         └── hq-dashboard.html
+        └── projector-display.html
         └── qr-menu.html
         └── qr-menu.py

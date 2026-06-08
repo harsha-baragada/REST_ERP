@@ -22,26 +22,121 @@ def verify_hygiene_checkin(doc, method):
     frappe.logger().info(f"Verifying hygiene for Employee Checkin: {doc.employee}")
 
 def trigger_demand_forecast():
-    """Daily job. Calls the FastAPI demand forecasting service."""
-    url, token = get_ai_service_settings()
-    companies = frappe.get_all("Company", fields=["name"])
+    """
+    Daily scheduler job.
+    1. Fetches 7-day item-level sales forecast from FastAPI AI service.
+    2. Compares predicted consumption to current stock in Bin.
+    3. Creates Material Requests for items predicted to run short.
+    4. Sends WhatsApp summary to Branch Manager.
+    """
+    import requests
+    from frappe.utils import flt
+
+    settings = frappe.db.get_singles_dict("Restaurant Settings")
+    ai_url   = settings.get("ai_service_url")
+    token    = settings.get("ai_service_token")
+
+    if not ai_url:
+        frappe.log_error("AI service URL not configured in Restaurant Settings", "Demand Forecast")
+        return
+
+    companies = [c.name for c in frappe.get_list("Company", fields=["name"])]
+
     for company in companies:
-        payload = {
-            "branch": company.name,
-            "days_ahead": 7
-        }
-        headers = {}
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
         try:
-            res = requests.post(f"{url}/forecast-demand", json=payload, headers=headers, timeout=30)
-            if res.status_code == 200:
-                forecast_data = res.json()
-                frappe.logger().info(f"Demand forecast generated for {company.name}: {len(forecast_data)} records")
-            else:
-                frappe.log_error(f"AI Service demand forecast failed: {res.text}", "Demand Forecast Failed")
-        except Exception as e:
-            frappe.log_error(frappe.get_traceback(), "Demand Forecast Connection Error")
+            resp = requests.post(
+                f"{ai_url}/forecast-demand",
+                json={"branch": company, "days_ahead": 7},
+                headers={"Authorization": f"Bearer {token}"} if token else {},
+                timeout=30,
+            )
+            resp.raise_for_status()
+            forecasts = resp.json()  # list of {item_code, ds, yhat}
+
+            # Group forecasts by item_code, sum predicted qty over 7 days
+            item_demand = {}
+            for row in forecasts:
+                ic = row.get("item_code")
+                if ic:
+                    item_demand[ic] = item_demand.get(ic, 0) + flt(row.get("yhat", 0))
+
+            _create_material_requests_from_forecast(item_demand, company)
+
+        except Exception:
+            frappe.log_error(frappe.get_traceback(), f"Demand Forecast Failed: {company}")
+
+
+def _create_material_requests_from_forecast(item_demand, company):
+    """
+    For each item in the forecast, check current stock.
+    If projected stock < predicted demand, create a Material Request.
+    """
+    from restaurant_ai.restaurant_ai.api.inventory import _get_branch_manager_mobile
+    from restaurant_ai.restaurant_ai.api.whatsapp import send_text
+    from frappe.utils import flt
+
+    mr_items = []
+
+    for item_code, predicted_qty in item_demand.items():
+        warehouse = frappe.db.get_value(
+            "Bin",
+            {"item_code": item_code},
+            "warehouse",
+            order_by="actual_qty desc",
+        )
+        if not warehouse:
+            continue
+
+        actual_qty = flt(frappe.db.get_value(
+            "Bin",
+            {"item_code": item_code, "warehouse": warehouse},
+            "actual_qty",
+        ))
+
+        if actual_qty < predicted_qty:
+            shortfall = predicted_qty - actual_qty
+            mr_items.append({
+                "item_code": item_code,
+                "qty":       round(shortfall * 1.2, 3),  # 20% buffer
+                "warehouse": warehouse,
+                "item_name": frappe.db.get_value("Item", item_code, "item_name"),
+            })
+
+    if not mr_items:
+        return
+
+    # Create one Material Request per company
+    mr = frappe.new_doc("Material Request")
+    mr.material_request_type = "Purchase"
+    mr.company               = company
+    mr.transaction_date      = frappe.utils.nowdate()
+    mr.schedule_date         = frappe.utils.add_days(frappe.utils.nowdate(), 2)
+    mr.custom_source         = "AI Forecast"
+
+    for item in mr_items:
+        mr.append("items", {
+            "item_code":     item["item_code"],
+            "item_name":     item["item_name"],
+            "qty":           item["qty"],
+            "warehouse":     item["warehouse"],
+            "schedule_date": frappe.utils.add_days(frappe.utils.nowdate(), 2),
+        })
+
+    mr.insert(ignore_permissions=True)
+    frappe.db.commit()
+
+    # WhatsApp summary
+    mobile = _get_branch_manager_mobile(company)
+    if mobile:
+        lines = "\n".join(f"  • {i['item_name']}: need {i['qty']}" for i in mr_items[:5])
+        more  = f"\n  ...+{len(mr_items)-5} more" if len(mr_items) > 5 else ""
+        send_text(
+            mobile,
+            f"🤖 *AI Forecast Alert*\n"
+            f"7-day demand prediction shows {len(mr_items)} items may run short.\n"
+            f"{lines}{more}\n\n"
+            f"Material Request {mr.name} created for review."
+        )
 
 def analyze_feedback_sentiment(feedback_name):
     """Triggered via queue. Calls FastAPI sentiment analysis service."""

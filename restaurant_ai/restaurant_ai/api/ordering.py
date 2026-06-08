@@ -13,7 +13,7 @@ def get_menu_items():
     return items
 
 @frappe.whitelist(allow_guest=True)
-def place_table_order(table, items):
+def place_table_order(table, items, customer=None, session_token=None):
     """Create Sales Order from QR menu, trigger Kitchen Ticket."""
     import json
     if isinstance(items, str):
@@ -22,6 +22,14 @@ def place_table_order(table, items):
     table_doc = frappe.get_doc("Table Master", table)
     if table_doc.status not in ("Available", "Occupied"):
         frappe.throw(f"Table {table} is not available for ordering.")
+
+    # Resolve customer from session token if provided
+    if not customer:
+        token = frappe.local.request.headers.get("X-RA-Session") or session_token
+        if token:
+            session_data = frappe.cache().get_value(f"restaurant_session_{token}")
+            if session_data:
+                customer = session_data.get("customer")
 
     # Get or create active Dining Session
     sessions = frappe.get_list("Dining Session", 
@@ -44,7 +52,7 @@ def place_table_order(table, items):
 
     # Build Sales Order
     default_cust = frappe.db.get_single_value("Restaurant Settings", "default_walk_in_customer")
-    customer = default_cust or "Walk-in Customer"
+    customer = customer or default_cust or "Walk-in Customer"
     
     so = frappe.get_doc({
         "doctype": "Sales Order",
@@ -83,10 +91,27 @@ def place_table_order(table, items):
     return {"success": True, "order_id": so.name, "session": session_name}
 
 @frappe.whitelist(allow_guest=True)
-def record_game_result(session, customer, score, points, game_type):
+def record_game_result(session=None, customer=None, score=0, points=0, game_type="", table=None, coins_earned=0, session_token=None):
+    # Resolve customer and session from session_token if provided
+    if session_token:
+        sess_data = frappe.cache().get_value(f"restaurant_session_{session_token}")
+        if sess_data:
+            customer = sess_data.get("customer")
+            
+    if coins_earned:
+        points = coins_earned
+        
+    # Resolve dining session from table if session not provided
+    if not session and table:
+        sessions = frappe.get_list("Dining Session", 
+            filters={"table": table, "docstatus": 1, "check_out": ["is", "not set"]},
+            fields=["name"])
+        if sessions:
+            session = sessions[0].name
+
     gs = frappe.get_doc({
         "doctype": "Game Session",
-        "customer": customer,
+        "customer": customer or "Walk-in Customer",
         "dining_session": session,
         "game_type": game_type,
         "score": int(score),

@@ -7,7 +7,56 @@
   <link rel="stylesheet" href="/assets/restaurant_ai/css/qr_menu.css">
 </head>
 <body>
-  <div id="app">
+  <!-- OTP Login Screen — shown until authenticated -->
+  <div id="login-screen" style="display:none;flex-direction:column;align-items:center;
+       justify-content:center;min-height:100vh;padding:2rem;background:#fff;font-family:sans-serif;">
+    <div style="max-width:340px;width:100%;text-align:center">
+      <div style="font-size:2rem;margin-bottom:1rem">🍽️</div>
+      <h2 style="font-size:1.3rem;margin-bottom:.5rem;font-weight:600">Welcome</h2>
+      <p style="color:#666;font-size:.9rem;margin-bottom:1.5rem">
+        Enter your mobile number to start ordering and earn loyalty points
+      </p>
+
+      <!-- Step 1: Mobile input -->
+      <div id="step-mobile">
+        <input id="mobile-input" type="tel" maxlength="10"
+          placeholder="10-digit mobile number"
+          style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;
+                 font-size:1rem;margin-bottom:.75rem;text-align:center">
+        <button onclick="sendOtp()"
+          style="width:100%;padding:12px;background:#2D6A4F;color:white;
+                 border:none;border-radius:8px;font-size:1rem;cursor:pointer">
+          Get OTP on WhatsApp
+        </button>
+      </div>
+
+      <!-- Step 2: OTP input (hidden initially) -->
+      <div id="step-otp" style="display:none">
+        <p style="color:#2D6A4F;font-size:.9rem;margin-bottom:.75rem">
+          ✅ OTP sent to your WhatsApp
+        </p>
+        <input id="otp-input" type="number" maxlength="6"
+          placeholder="Enter 6-digit OTP"
+          style="width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;
+                 font-size:1.2rem;margin-bottom:.75rem;text-align:center;letter-spacing:.3rem">
+        <button onclick="verifyOtp()"
+          style="width:100%;padding:12px;background:#2D6A4F;color:white;
+                 border:none;border-radius:8px;font-size:1rem;cursor:pointer;margin-bottom:.5rem">
+          Verify & Continue
+        </button>
+        <button onclick="document.getElementById('step-otp').style.display='none';
+                         document.getElementById('step-mobile').style.display='block'"
+          style="width:100%;padding:8px;background:transparent;color:#666;
+                 border:1px solid #ddd;border-radius:8px;font-size:.85rem;cursor:pointer">
+          Change Number
+        </button>
+      </div>
+
+      <div id="login-error" style="color:red;font-size:.85rem;margin-top:.5rem"></div>
+    </div>
+  </div>
+
+  <div id="app" style="display:none">
     <div id="header">
       <h2 id="restaurant-name">Loading...</h2>
       <span id="table-badge"></span>
@@ -31,5 +80,82 @@
     </div>
   </div>
   <script src="/assets/restaurant_ai/js/qr_menu.js"></script>
+  <script>
+  const SESSION_KEY = 'ra_session_token';
+  let currentMobile = '';
+
+  // On page load — check existing session
+  (async function checkSession() {
+    const token = sessionStorage.getItem(SESSION_KEY);
+    if (token) {
+      try {
+        const resp = await callAPI('restaurant_ai.restaurant_ai.api.auth.get_session', {token});
+        if (resp.valid) {
+          showMenu(resp);
+          return;
+        }
+      } catch(e) {
+        console.error(e);
+      }
+      sessionStorage.removeItem(SESSION_KEY);
+    }
+    // No valid session — show login
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  })();
+
+  async function sendOtp() {
+    const mobile = document.getElementById('mobile-input').value.trim();
+    if (mobile.length !== 10) {
+      showError('Please enter a valid 10-digit mobile number');
+      return;
+    }
+    currentMobile = mobile;
+    try {
+      await callAPI('restaurant_ai.restaurant_ai.api.auth.send_otp', {mobile});
+      document.getElementById('step-mobile').style.display = 'none';
+      document.getElementById('step-otp').style.display   = 'block';
+      document.getElementById('otp-input').focus();
+      showError('');
+    } catch(e) {
+      showError(e.message || 'Failed to send OTP. Try again.');
+    }
+  }
+
+  async function verifyOtp() {
+    const otp = document.getElementById('otp-input').value.trim();
+    if (otp.length !== 6) { showError('Enter the 6-digit OTP'); return; }
+    try {
+      const resp = await callAPI('restaurant_ai.restaurant_ai.api.auth.verify_otp',
+        {mobile: currentMobile, otp});
+      sessionStorage.setItem(SESSION_KEY, resp.token);
+      showMenu(resp);
+    } catch(e) {
+      showError(e.message || 'Invalid OTP. Try again.');
+    }
+  }
+
+  function showMenu(session) {
+    document.getElementById('login-screen').style.display  = 'none';
+    document.getElementById('app').style.display = 'block';
+    // Expose session globally so ordering.js can attach customer to Sales Order
+    window.RA_SESSION = session;
+  }
+
+  async function callAPI(method, args) {
+    const r = await fetch('/api/method/' + method, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': 'fetch'},
+      body: JSON.stringify(args),
+    });
+    const data = await r.json();
+    if (data.exc) throw new Error(data._server_messages || 'Server error');
+    return data.message;
+  }
+
+  function showError(msg) {
+    document.getElementById('login-error').textContent = msg;
+  }
+  </script>
 </body>
 </html>

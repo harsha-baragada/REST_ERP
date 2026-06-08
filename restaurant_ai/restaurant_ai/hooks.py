@@ -17,6 +17,13 @@ doc_events = {
     "Employee Checkin": {
         "after_insert": "restaurant_ai.restaurant_ai.api.ai_hooks.verify_hygiene_checkin",
     },
+    "Purchase Receipt": {
+        "on_submit": "restaurant_ai.restaurant_ai.api.inventory.on_grn_submit",
+        "on_cancel": "restaurant_ai.restaurant_ai.api.inventory.on_grn_cancel",
+    },
+    "Purchase Order": {
+        "on_submit": "restaurant_ai.restaurant_ai.api.procurement.on_po_submit",
+    },
 }
 
 # Scheduled tasks
@@ -25,6 +32,7 @@ scheduler_events = {
         "restaurant_ai.restaurant_ai.utils.analytics.run_daily_reconciliation",
         "restaurant_ai.restaurant_ai.api.ai_hooks.trigger_demand_forecast",
         "restaurant_ai.restaurant_ai.api.whatsapp_scheduler.send_birthday_offers",
+        "restaurant_ai.restaurant_ai.api.procurement.run_auto_procurement",
     ],
     "hourly": [
         "restaurant_ai.restaurant_ai.utils.notifications.check_unattended_tables",

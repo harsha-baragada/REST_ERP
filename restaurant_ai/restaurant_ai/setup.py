@@ -95,6 +95,39 @@ def add_custom_fields():
             "label": "WhatsApp Reminder Sent",
             "default": 0,
         },
+        # Kitchen Ticket: custom_stock_entry link
+        {
+            "dt": "Kitchen Ticket",
+            "fieldname": "custom_stock_entry",
+            "fieldtype": "Link",
+            "label": "Stock Entry",
+            "options": "Stock Entry",
+            "read_only": 1,
+        },
+        # Purchase Order: custom_auto_generated check
+        {
+            "dt": "Purchase Order",
+            "fieldname": "custom_auto_generated",
+            "fieldtype": "Check",
+            "label": "Auto Generated",
+            "default": 0,
+        },
+        # Material Request: custom_source data
+        {
+            "dt": "Material Request",
+            "fieldname": "custom_source",
+            "fieldtype": "Data",
+            "label": "Custom Source",
+        },
+        # Stock Entry: custom_kitchen_ticket link
+        {
+            "dt": "Stock Entry",
+            "fieldname": "custom_kitchen_ticket",
+            "fieldtype": "Link",
+            "label": "Kitchen Ticket",
+            "options": "Kitchen Ticket",
+            "read_only": 1,
+        },
     ]
     for cf in custom_fields:
         if not frappe.db.exists("Custom Field", {"dt": cf["dt"], "fieldname": cf["fieldname"]}):

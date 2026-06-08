@@ -1,108 +1,254 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Play & Earn</title>
-  <style>
-    body { font-family: -apple-system, sans-serif; background: linear-gradient(135deg, #FF6B35, #f7931e); min-height: 100vh; display: flex; align-items: center; justify-content: center; margin: 0; padding: 0; }
-    .container { background: white; border-radius: 20px; padding: 32px; max-width: 380px; width: 90%; text-align: center; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
-    h2 { color: #FF6B35; margin-bottom: 8px; }
-    .subtitle { color: #6c757d; font-size: 14px; margin-bottom: 24px; }
-    .score { font-size: 48px; font-weight: 700; color: #212529; }
-    .question { font-size: 16px; margin: 20px 0; min-height: 60px; }
-    .options { display: grid; gap: 10px; margin-top: 16px; }
-    .option-btn { padding: 12px; border: 2px solid #dee2e6; border-radius: 10px; cursor: pointer; background: white; font-size: 15px; transition: all 0.2s; }
-    .option-btn:hover { border-color: #FF6B35; background: #fff5f0; }
-    .option-btn.correct { border-color: #28a745; background: #d4edda; }
-    .option-btn.wrong { border-color: #dc3545; background: #f8d7da; }
-    .timer-bar { height: 8px; background: #dee2e6; border-radius: 4px; margin: 16px 0; overflow: hidden; }
-    .timer-fill { height: 100%; background: #FF6B35; transition: width 1s linear; width: 100%; }
-    .finish-screen { display: none; }
-    .points-badge { font-size: 32px; color: #FF6B35; font-weight: 700; margin: 16px 0; }
-    .submit-btn { background: #FF6B35; color: white; border: none; padding: 14px 32px; border-radius: 10px; font-size: 16px; cursor: pointer; margin-top: 16px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Kitchen Rush</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1a1a2e; display: flex; flex-direction: column;
+         align-items: center; justify-content: center; min-height: 100vh;
+         font-family: Arial, sans-serif; color: white; overflow: hidden; }
+  #ui { display: flex; justify-content: space-between; width: 360px;
+        padding: 8px 0; font-size: 18px; font-weight: bold; }
+  canvas { border-radius: 12px; border: 2px solid rgba(255,255,255,0.2);
+           touch-action: none; background: #111; }
+  #result { display: none; text-align: center; padding: 2rem; }
+  #result h2 { font-size: 2rem; margin-bottom: .5rem; }
+  #result .coins { font-size: 3rem; color: #FFD700; margin: 1rem 0; }
+  #result button { padding: 12px 32px; background: #FF6B35; color: white;
+                   border: none; border-radius: 8px; font-size: 1rem; cursor: pointer; }
+</style>
 </head>
 <body>
-<div class="container">
-  <div id="game-screen">
-    <h2>🎮 Quiz & Earn!</h2>
-    <p class="subtitle">Answer correctly to earn wallet points</p>
-    <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
-    <div class="score">Score: <span id="score">0</span></div>
-    <div class="question" id="question-text">Loading...</div>
-    <div class="options" id="options-grid"></div>
-    <div style="margin-top:16px;font-size:13px;color:#6c757d">Question <span id="q-num">1</span>/5</div>
+
+<div id="game-area">
+  <div id="ui">
+    <span>⭐ <span id="score">0</span></span>
+    <span>⏱ <span id="timer">60</span>s</span>
+    <span>🍔 x<span id="lives">3</span></span>
   </div>
-  <div class="finish-screen" id="finish-screen">
-    <h2>🎉 Well Done!</h2>
-    <p>Your Score: <span id="final-score" class="score"></span></p>
-    <div class="points-badge">+<span id="points-earned">0</span> Points Earned!</div>
-    <p style="color:#6c757d;font-size:14px">Points added to your wallet automatically.</p>
-    <button class="submit-btn" onclick="window.close()">Back to Menu</button>
-  </div>
+  <canvas id="canvas" width="360" height="540"></canvas>
 </div>
+
+<div id="result">
+  <h2>🍳 Time's Up!</h2>
+  <p>You scored</p>
+  <div class="coins" id="final-score">0</div>
+  <p style="color:#aaa;margin-bottom:1.5rem">coins earned for your wallet!</p>
+  <button onclick="restartGame()">Play Again 🔄</button>
+</div>
+
 <script>
-const QUESTIONS = [
-  { q: "Which cuisine uses the most turmeric?", opts: ["Italian", "Indian", "Japanese", "French"], ans: 1 },
-  { q: "What is 'umami'?", opts: ["Sweet taste", "Sour taste", "Savory taste", "Bitter taste"], ans: 2 },
-  { q: "Which country invented pizza?", opts: ["USA", "France", "Italy", "Spain"], ans: 2 },
-  { q: "What gas makes bread rise?", opts: ["Oxygen", "CO₂", "Nitrogen", "Hydrogen"], ans: 1 },
-  { q: "FIFO in kitchen means?", opts: ["Fast In Fast Out", "First In First Out", "Food Is Fresh Only", "Fresh Items Follow Order"], ans: 1 }
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+
+// ── Game config ──────────────────────────────────────────────
+const GAME_DURATION = 60;
+const ITEMS = [
+  { emoji: '🍔', label: 'burger',  points: 10, speed: 3 },
+  { emoji: '🍕', label: 'pizza',   points: 15, speed: 2.5 },
+  { emoji: '🍰', label: 'cake',    points: 20, speed: 2 },
+  { emoji: '🌮', label: 'taco',    points: 10, speed: 3.5 },
+  { emoji: '🍜', label: 'noodles', points: 12, speed: 2.8 },
+  { emoji: '🤢', label: 'spoiled', points: -15, speed: 4 },  // hazard
+  { emoji: '💀', label: 'hazard',  points: -20, speed: 5 },  // hazard
 ];
 
-let qIndex = 0, score = 0, timer;
-const params = new URLSearchParams(window.location.search);
-const SESSION = params.get('session');
-const CUSTOMER = params.get('customer');
-
-function loadQuestion() {
-  clearInterval(timer);
-  if (qIndex >= QUESTIONS.length) { endGame(); return; }
-  const q = QUESTIONS[qIndex];
-  document.getElementById('question-text').textContent = q.q;
-  document.getElementById('q-num').textContent = qIndex + 1;
-  const grid = document.getElementById('options-grid');
-  grid.innerHTML = q.opts.map((o, i) =>
-    `<button class="option-btn" onclick="answer(${i})">${o}</button>`).join('');
-  let t = 15;
-  document.getElementById('timer-fill').style.width = '100%';
-  timer = setInterval(() => {
-    t--;
-    document.getElementById('timer-fill').style.width = (t / 15 * 100) + '%';
-    if (t <= 0) { clearInterval(timer); qIndex++; loadQuestion(); }
-  }, 1000);
+// ── State ────────────────────────────────────────────────────
+let state = {};
+function resetState() {
+  state = {
+    score: 0, lives: 3, timeLeft: GAME_DURATION,
+    running: false, gameOver: false,
+    chef: { x: 160, y: 480, w: 50, h: 50, speed: 8 },
+    falling: [], spawnTimer: 0, spawnInterval: 60,
+    keys: {}, touchX: null,
+  };
 }
+resetState();
 
-function answer(idx) {
-  clearInterval(timer);
-  const q = QUESTIONS[qIndex];
-  const btns = document.querySelectorAll('.option-btn');
-  btns.forEach((b, i) => {
-    b.disabled = true;
-    if (i === q.ans) b.classList.add('correct');
-    else if (i === idx) b.classList.add('wrong');
-  });
-  if (idx === q.ans) { score += 20; document.getElementById('score').textContent = score; }
-  setTimeout(() => { qIndex++; loadQuestion(); }, 800);
-}
+// ── Input ────────────────────────────────────────────────────
+document.addEventListener('keydown', e => { state.keys[e.key] = true; });
+document.addEventListener('keyup',   e => { state.keys[e.key] = false; });
 
-function endGame() {
-  const pts = Math.min(Math.floor(score / 10) * 2, 50);
-  document.getElementById('final-score').textContent = score;
-  document.getElementById('points-earned').textContent = pts;
-  document.getElementById('game-screen').style.display = 'none';
-  document.getElementById('finish-screen').style.display = 'block';
-  if (SESSION && CUSTOMER) {
-    fetch('/api/method/restaurant_ai.restaurant_ai.api.ordering.record_game_result', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ session: SESSION, customer: CUSTOMER, score, points: pts, game_type: 'Quiz' })
+canvas.addEventListener('touchstart', e => {
+  state.touchX = e.touches[0].clientX - canvas.getBoundingClientRect().left;
+}, { passive: true });
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  state.touchX = e.touches[0].clientX - canvas.getBoundingClientRect().left;
+}, { passive: false });
+canvas.addEventListener('touchend', () => { state.touchX = null; });
+
+// Click to start
+canvas.addEventListener('click', () => {
+  if (!state.running && !state.gameOver) startGame();
+});
+
+// ── Game loop ─────────────────────────────────────────────────
+let lastTime = 0, timerTick = 0;
+
+function loop(ts) {
+  if (!state.running) return;
+  const dt = ts - lastTime; lastTime = ts;
+
+  // Timer countdown (every ~1 second)
+  timerTick += dt;
+  if (timerTick >= 1000) {
+    timerTick -= 1000;
+    state.timeLeft = Math.max(0, state.timeLeft - 1);
+    document.getElementById('timer').textContent = state.timeLeft;
+    if (state.timeLeft === 0) { endGame(); return; }
+  }
+
+  // Move chef
+  if (state.keys['ArrowLeft'] || state.keys['a'])
+    state.chef.x = Math.max(0, state.chef.x - state.chef.speed);
+  if (state.keys['ArrowRight'] || state.keys['d'])
+    state.chef.x = Math.min(canvas.width - state.chef.w, state.chef.x + state.chef.speed);
+  if (state.touchX !== null)
+    state.chef.x = Math.max(0, Math.min(canvas.width - state.chef.w, state.touchX - state.chef.w/2));
+
+  // Spawn items
+  state.spawnTimer++;
+  if (state.spawnTimer >= state.spawnInterval) {
+    state.spawnTimer = 0;
+    state.spawnInterval = Math.max(25, state.spawnInterval - 0.5);
+    const item = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    state.falling.push({
+      ...item,
+      x: Math.random() * (canvas.width - 40),
+      y: -40, size: 36,
     });
+  }
+
+  // Update falling items
+  state.falling = state.falling.filter(item => {
+    item.y += item.speed;
+    // Collision with chef
+    if (
+      item.y + item.size > state.chef.y &&
+      item.y < state.chef.y + state.chef.h &&
+      item.x + item.size > state.chef.x &&
+      item.x < state.chef.x + state.chef.w
+    ) {
+      if (item.points > 0) {
+        state.score += item.points;
+        document.getElementById('score').textContent = state.score;
+        spawnParticle(item.x, item.y, item.emoji);
+      } else {
+        state.lives--;
+        document.getElementById('lives').textContent = state.lives;
+        if (state.lives <= 0) { endGame(); return false; }
+      }
+      return false; // remove caught item
+    }
+    return item.y < canvas.height + 50; // remove off-screen
+  });
+
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// Simple particle text pop
+const particles = [];
+function spawnParticle(x, y, emoji) {
+  particles.push({ x, y, emoji, life: 30, vy: -2 });
+}
+
+function draw() {
+  // Background gradient
+  const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  grad.addColorStop(0, '#1a1a2e');
+  grad.addColorStop(1, '#16213e');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Falling items
+  state.falling.forEach(item => {
+    ctx.font = `${item.size}px serif`;
+    ctx.textAlign = 'center';
+    ctx.fillText(item.emoji, item.x + item.size/2, item.y + item.size);
+  });
+
+  // Chef
+  ctx.font = '46px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('👨‍🍳', state.chef.x + state.chef.w/2, state.chef.y + state.chef.h);
+
+  // Particles
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    ctx.globalAlpha = p.life / 30;
+    ctx.font = '28px serif';
+    ctx.fillText(p.emoji, p.x, p.y);
+    ctx.globalAlpha = 1;
+    p.y += p.vy;
+    p.life--;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
+
+  // Start prompt
+  if (!state.running && !state.gameOver) {
+    ctx.fillStyle = 'rgba(0,0,0,0.6)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 28px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Kitchen Rush 🍳', canvas.width/2, canvas.height/2 - 40);
+    ctx.font = '20px Arial';
+    ctx.fillStyle = '#aaa';
+    ctx.fillText('Catch food · Avoid hazards', canvas.width/2, canvas.height/2);
+    ctx.fillText('Tap or click to start!', canvas.width/2, canvas.height/2 + 36);
   }
 }
 
-loadQuestion();
+function startGame() {
+  resetState();
+  state.running = true;
+  lastTime = performance.now();
+  document.getElementById('score').textContent = '0';
+  document.getElementById('timer').textContent = GAME_DURATION;
+  document.getElementById('lives').textContent = '3';
+  requestAnimationFrame(loop);
+}
+
+function restartGame() {
+  document.getElementById('result').style.display  = 'none';
+  document.getElementById('game-area').style.display = 'flex';
+  state.gameOver = false;
+  draw(); // show start screen
+}
+
+function endGame() {
+  state.running  = false;
+  state.gameOver = true;
+
+  // Award coins via API
+  const tableId = new URLSearchParams(window.location.search).get('table');
+  const token   = sessionStorage.getItem('ra_session_token');
+  const coinsEarned = Math.floor(state.score / 10); // 10pts = 1 coin
+
+  fetch('/api/method/restaurant_ai.restaurant_ai.api.ordering.record_game_result', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'X-Frappe-CSRF-Token': 'fetch'},
+    body: JSON.stringify({
+      table: tableId,
+      game_type: 'Kitchen Rush',
+      score: state.score,
+      coins_earned: coinsEarned,
+      session_token: token,
+    }),
+  }).catch(console.error);
+
+  document.getElementById('final-score').textContent = coinsEarned + ' coins';
+  document.getElementById('game-area').style.display = 'none';
+  document.getElementById('result').style.display    = 'flex';
+}
+
+// Initial draw (start screen)
+draw();
 </script>
 </body>
 </html>
